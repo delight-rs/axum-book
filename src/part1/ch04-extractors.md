@@ -650,27 +650,27 @@ axum = { version = "0.8", features = ["multipart"] }
 
 ## 4.7 常见坑
 
-1. **把消费 body 的提取器放在前面**。`Json<T>`、`Bytes`、`String`、`Form<T>`、`Multipart`、`Request` 都实现 `FromRequest`，只能作为最后一个参数。`(Json<T>, State<S>)` 无法编译；启用 `macros` feature 后，加上 `#[axum::debug_handler]` 可以看到更清晰的错误。
+1. **把消费 body 的提取器放在前面**。`Json<T>`、`Bytes`、`String`、`Form<T>`、`Multipart`、`Request` 都实现 `FromRequest`，它们会消费 body 只能作为最后一个参数。因此`(Json<T>, State<S>)` 顺序的参数无法编译；在启用 `macros` feature 后，同过加上 `#[axum::debug_handler]` 可以看到更清晰的错误。
 
-2. **以为 `Option<T>` 能包装所有提取器**。0.8 里 `Option<Query<T>>`、`Option<HeaderMap>`、`Option<State<T>>` 都是编译错误。需要可选语义时，先确认该类型是否实现 `OptionalFromRequestParts` / `OptionalFromRequest`，否则用 `Result<T, T::Rejection>`。
+2. **错误的认为 `Option<T>` 能包装所有提取器**。0.8 里 `Option<Query<T>>`、`Option<HeaderMap>`、`Option<State<T>>` 都会发生编译错误。因此需要可选语义时，应先确认该类型是了否实现 `OptionalFromRequestParts` / `OptionalFromRequest`，否则应该使用用 `Result<T, T::Rejection>`。
 
 3. **把「非法」当成「缺失」**。认证类提取器如果对非法 token 返回 `None`，公开接口会把伪造请求当成匿名访问。`Option<AuthUser>` 只在请求头缺失时返回 `None`，token 非法仍然 401，这是 0.8 的设计意图。
 
-4. **用 `curl -d` 测试「没有 Content-Type」**。`curl -d` 会自动补 `application/x-www-form-urlencoded`，导致 `Option<Json<T>>` 走 415 而不是 `None`。用 `-H 'Content-Type:'` 显式移除这个自动生成的头。
+4. **用 `curl -d` 测试「没有 Content-Type」**。`curl -d` 会自动补 `application/x-www-form-urlencoded`，导致 `Option<Json<T>>` 返回 415 而不是 `None`。因此需要使用用 `-H 'Content-Type:'` 显式移除这个自动生成的头。
 
-5. **在 `nest` 之后用 `Uri` 拼对外地址**。`Uri` 已被剥掉前缀，拼出来的链接会少 `/api/v1`。需要完整路径时用 `OriginalUri`。
+5. **在 `nest` 之后用 `Uri` 拼对外地址**。 使用 nest 后`Uri` 已被剥掉前缀，拼出来的链接会缺少 `/api/v1`。需要完整路径应该使用用 `OriginalUri`。
 
-6. **把路径参数数量写错**。`Path<T>` 的 `T` 与路由捕获段数量必须一致；捕获段数量不匹配会返回 500，而不是 400。值解析失败（例如 `abc` 转 `u64`）才是 400。
+6. **路径参数数量错误**。`Path<T>` 中的 `T` 与路由捕获段数量必须一致；捕获段数量不匹配会返回 500，而不是 400。值解析失败（例如 `abc` 转 `u64`）才是 400。
 
-7. **忽略 `HeaderMap` 的非 UTF-8 值**。请求头按字节存储，`.to_str()` 可能失败。直接 `unwrap()` 会让一个畸形请求变成 panic。
+7. **`HeaderMap` 中含有非 UTF-8 值**。请求头按字节存储，如果有非 UTF-8 的值， `.to_str()` 可能失败。直接 `unwrap()` 会让一个畸形请求变成 panic。
 
-8. **忘记默认请求体限制**。`Json` 默认最多 2 MB，上传大 JSON 会得到 413。需要更大限制时显式设置 `DefaultBodyLimit`，不要直接关闭限制。
+8. **忘记默认请求体限制**。`Json` 默认最多 2 MB，上传超出限制的 JSON 会得到 413。需要更大限制时应该显式设置 `DefaultBodyLimit`，要注意的是不要直接关闭限制。
 
 9. **把 JWT 密钥写进代码**。示例的默认密钥只用于本地演示。生产环境从环境变量或密钥管理服务读取，并且固定签名算法、校验过期时间，见 Ch 10 与 Ch 18。
 
 10. **在提取器里做耗时操作**。提取器运行在请求处理路径上，每个请求都会执行。数据库查询、远程调用等操作应该放在 handler 或服务层；提取器只做解析、校验和轻量转换。
 
-11. **忘记 handler 参数上限**。参数与元组元素最多 16 个。超过时把相关字段合并成结构体，或者用 `Caller` 这类组合类型收敛。
+11. **忘记 handler 参数上限**。参数与元组元素最多 16 个。超过时应把相关字段合并成结构体，或者用 `Caller` 这类组合类型收敛。
 
 ## 4.8 小结
 
