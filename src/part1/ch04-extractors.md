@@ -676,7 +676,7 @@ axum = { version = "0.8", features = ["multipart"] }
 
 本章的核心可以压缩成三句话：
 
-> **多个 parts 提取器共享同一份 `Parts`，body 只能消费一次；因此 `FromRequestParts` 参数在前，`FromRequest` 参数在最后。**
+> **多个 parts 提取器共享同一份 `Parts`，body 只能消费一次；因此实现 `FromRequestParts` 的 Parts 参数在前，而实现 `FromRequest` 的 body 参数需要放在最后。**
 >
 > **提取失败通过 `Rejection: IntoResponse` 直接变成响应；`Result` 把失败交给 handler，自定义 rejection 把失败策略收敛到类型里。**
 >
@@ -686,16 +686,7 @@ axum = { version = "0.8", features = ["multipart"] }
 
 下一章进入响应与错误处理：提取器的 rejection 最终要汇入全书的 `AppError`，handler 的返回值也要统一成 `{code, message, data}` 信封。
 
-## 4.9 习题
-
-1. **多段路径**：新增 `GET /extract/path/{owner}/{repo}`，用 `Path<(String, String)>` 提取两个参数；验证只传一段时返回 404。再注册一条只有一个捕获段、却使用 `Path<(String, String)>` 的路由，验证它返回 500，并解释两个状态码的差异。
-2. **可选版本头**：实现 `ApiVersion` 提取器，从 `X-Api-Version` 头解析 `u16`；同时实现 `OptionalFromRequestParts`，要求缺失时返回 `None`、格式错误时返回 400（错误码 `10003`）。
-3. **管理员提取器**：给 `Claims` 增加 `role: String`，实现 `AdminUser` 提取器：先调用 `AuthUser`，再检查 `role == "admin"`，非管理员返回 403（错误码 `30004`）。思考它应该实现 `FromRequestParts` 还是 `FromRequest`。
-4. **组合类型**：把 `AdminUser` 与 `Tenant` 组合成 `AdminContext`，在提取阶段校验租户一致；handler 只接收 `AdminContext`。
-5. **请求体限制**：给整个 Router 加 1 MB 的全局限制，同时保留 `/extract/limited` 的 64 字节限制。用 curl 验证两条路径的实际限制，并解释哪个 `DefaultBodyLimit` 生效。
-6. **过期 token**：写一个测试，构造 `exp` 为过去时间的 token，验证 `/api/v1/me` 返回 401；再验证 `Option<AuthUser>` 同样返回 401，而不是 `None`。
-
-## 4.10 本章对应代码路径
+## 4.9 本章对应代码路径
 
 - `examples/ch04-extractors/src/lib.rs`：全部提取器、路由表与 17 个测试
 - `examples/ch04-extractors/src/main.rs`：启动壳与 `JWT_SECRET` 读取
