@@ -130,7 +130,7 @@ graph TD
   - 5.4 `IntoResponse` for `AppError`：错误码 → HTTP 状态码映射表
   - 5.5 错误链与日志：`#[derive(thiserror::Error)]` + tracing 记录
   - 5.6 常见坑：handler 返回 `Result` 的 E 必须实现 `IntoResponse`
-- **配套代码**：`examples/ch05-error-handling`（此后全书复用该错误体系）
+- **配套代码**：`examples/ch05-response-and-error-handling`（此后全书复用该错误体系）
 
 ---
 
@@ -354,7 +354,7 @@ axum-book/
 │   ├── ch02-hello-world/
 │   ├── ch03-routing/
 │   ├── ch04-extractors/
-│   ├── ch05-error-handling/
+│   ├── ch05-response-and-error-handling/
 │   ├── ch06-middleware/
 │   ├── ch07-state-config/
 │   ├── ch08-concurrency/

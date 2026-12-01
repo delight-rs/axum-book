@@ -6,10 +6,9 @@
 - [Ch 2 快速上手：最小可用服务](./part1/ch02-hello-world.md)
 - [Ch 3 路由系统](./part1/ch03-routing.md)
 - [Ch 4 提取器（Extractor）](./part1/ch04-extractors.md)
+- [Ch 5 响应与错误处理](./part1/ch05-response-and-error-handling.md)
 
 <!---
-- [Ch 5 响应与错误处理](./part1/ch05-error-handling.md)
-
 # 第二篇 · 进阶篇：tower、并发、数据
 
 - [Ch 6 中间件与 tower 服务模型](./part2/ch06-middleware.md)
