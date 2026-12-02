@@ -8,10 +8,11 @@
 - [Ch 4 提取器（Extractor）](./part1/ch04-extractors.md)
 - [Ch 5 响应与错误处理](./part1/ch05-response-and-error-handling.md)
 
-<!---
 # 第二篇 · 进阶篇：tower、并发、数据
 
 - [Ch 6 中间件与 tower 服务模型](./part2/ch06-middleware.md)
+
+<!---
 - [Ch 7 应用状态与配置管理](./part2/ch07-state-config.md)
 - [Ch 8 异步运行时与并发模型](./part2/ch08-concurrency.md)
 - [Ch 9 数据库实战（sqlx + PostgreSQL）](./part2/ch09-database.md)
