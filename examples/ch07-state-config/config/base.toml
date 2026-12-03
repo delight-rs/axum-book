@@ -1,0 +1,25 @@
+# 所有环境共享的默认值；profile 文件与环境变量可以逐键覆盖。
+
+[server]
+host = "127.0.0.1"
+port = 3000
+request_timeout_ms = 5000
+
+[database]
+url = "postgres://127.0.0.1:5432/axum_book"
+user = "axum"
+max_connections = 10
+
+[log]
+filter = "ch07_state_config=info,tower_http=info"
+
+[features]
+enable_admin = false
+
+[runtime]
+greeting = "hello from base"
+page_size = 20
+
+[flags]
+beta_search = false
+new_task_ui = false

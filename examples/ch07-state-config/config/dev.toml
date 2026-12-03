@@ -1,0 +1,17 @@
+# 开发环境：详细日志、开放管理路由、本地口令。
+
+[log]
+filter = "ch07_state_config=debug,tower_http=info"
+
+[features]
+enable_admin = true
+
+[runtime]
+greeting = "hello from dev"
+
+[flags]
+beta_search = true
+
+[database]
+# 仅用于本地开发；生产环境必须用 APP_DATABASE__PASSWORD 覆盖。
+password = "dev-only-password"

@@ -1,0 +1,17 @@
+# 生产环境：8080 端口、关闭管理路由、更大的连接池。
+
+[server]
+port = 8080
+
+[log]
+filter = "ch07_state_config=info,tower_http=info"
+
+[features]
+enable_admin = false
+
+[runtime]
+greeting = "hello from prod"
+
+[database]
+max_connections = 20
+# 口令不落盘，必须由 APP_DATABASE__PASSWORD 提供。

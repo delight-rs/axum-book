@@ -1,0 +1,14 @@
+# 测试环境：更小的连接池、开放管理路由、静默日志。
+
+[log]
+filter = "off"
+
+[features]
+enable_admin = true
+
+[runtime]
+greeting = "hello from test"
+
+[database]
+max_connections = 2
+password = "test-only-password"
