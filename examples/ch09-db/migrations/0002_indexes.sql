@@ -1,5 +1,5 @@
 -- 9.3 / 9.6 / 9.7 查询所需的索引。
--- 部分索引只覆盖未软删除的行，和仓库层的 WHERE 条件一一对应。
+-- SQLite 支持部分索引；索引只覆盖未软删除的行。
 
 CREATE INDEX IF NOT EXISTS idx_tasks_tenant_created
     ON tasks (tenant_id, created_at DESC, id DESC)

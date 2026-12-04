@@ -5,3 +5,6 @@ axum-material
 
 # examples
 **/target/
+
+# local SQLite databases
+examples/ch09-db/*.db*

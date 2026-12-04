@@ -1,6 +1,6 @@
-//! 9.2 / 9.5 / 9.6 存储抽象：handler 只依赖 `TaskRepository`，不直接依赖 `PgPool`。
+//! 9.2 / 9.5 / 9.6 存储抽象：handler 只依赖 `TaskRepository`，不直接依赖 `SqlitePool`。
 //!
-//! 生产实现是 `PgTaskRepository`；内存实现用于无数据库的单元测试与本地演示。
+//! 生产实现是 `SqliteTaskRepository`；内存实现用于无数据库的单元测试与本地演示。
 //! 错误类型在这里收口，避免 `sqlx::Error` 泄漏到 HTTP 层。
 
 use async_trait::async_trait;
@@ -50,7 +50,7 @@ pub trait TaskRepository: Send + Sync {
 
     async fn soft_delete(&self, tenant_id: Uuid, id: Uuid) -> Result<(), RepoError>;
 
-    /// 原子领取下一个待办任务；`FOR UPDATE SKIP LOCKED` 的语义由实现保证。
+    /// 原子领取下一个待办任务；SQLite 的单写者语义由实现保证。
     async fn claim_next(&self, tenant_id: Uuid) -> Result<Option<Task>, RepoError>;
 }
 // ANCHOR_END: repository

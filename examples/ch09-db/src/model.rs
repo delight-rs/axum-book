@@ -1,7 +1,7 @@
 //! 9.4 / 9.5 领域模型：任务、状态与写入参数。
 //!
 //! `Task` 同时实现 `Serialize`（响应）与 `sqlx::FromRow`（查询结果映射）。
-//! `TaskStatus` 映射到 PostgreSQL 的 `TEXT` 列，数据库再用 CHECK 约束兜底。
+//! `TaskStatus` 映射到 SQLite 的 `TEXT` 列，数据库再用 CHECK 约束兜底。
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};

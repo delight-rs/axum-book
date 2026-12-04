@@ -1,38 +1,44 @@
-//! 9.8 真实 PostgreSQL 集成测试。
+//! 9.8 真实 SQLite 集成测试。
 //!
-//! 默认 `cargo test` 不要求数据库：没有 `TEST_DATABASE_URL` 时测试直接返回。
-//! 在 CI 中用 testcontainers 启动 PostgreSQL 后设置该变量即可跑真实 SQL：
+//! SQLite 是嵌入式的，所以测试不需要 Docker 或外部服务：每个测试使用
+//! 独立的 `sqlite::memory:` 数据库，运行真实迁移与 SQL，结束后连接池关闭。
 //!
 //! ```sh
-//! TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/axum_book_test \
-//!     cargo test --test pg_integration
+//! cargo test --test sqlite_integration
 //! ```
+
+use std::str::FromStr;
 
 use ch09_db::{
     model::{NewTask, TaskStatus, UpdateTask},
     pagination::{KeysetFilter, OffsetFilter},
-    postgres::{PgTaskRepository, run_migrations},
     repository::{RepoError, TaskRepository},
+    sqlite::{SqliteTaskRepository, run_migrations},
 };
-use sqlx::{PgPool, postgres::PgPoolOptions};
+use sqlx::{
+    SqlitePool,
+    sqlite::{SqliteConnectOptions, SqlitePoolOptions},
+};
 use uuid::Uuid;
 
-// ANCHOR: pg_test_setup
-async fn test_repo() -> Option<(PgTaskRepository, PgPool)> {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .ok()
-        .filter(|url| !url.trim().is_empty())?;
-    let pool = PgPoolOptions::new()
-        .max_connections(2)
-        .connect(&url)
+// ANCHOR: sqlite_test_setup
+async fn test_repo() -> (SqliteTaskRepository, SqlitePool) {
+    // 内存数据库默认“一连接一库”，必须限制为单连接，迁移和查询才在同一个库上。
+    let options = SqliteConnectOptions::from_str("sqlite::memory:")
+        .expect("parse sqlite url")
+        .foreign_keys(true);
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .min_connections(1)
+        .connect_with(options)
         .await
-        .expect("connect TEST_DATABASE_URL");
+        .expect("connect in-memory sqlite");
     run_migrations(&pool)
         .await
-        .expect("run migrations on test database");
-    Some((PgTaskRepository::new(pool.clone()), pool))
+        .expect("run migrations on in-memory sqlite");
+    (SqliteTaskRepository::new(pool.clone()), pool)
 }
-// ANCHOR_END: pg_test_setup
+// ANCHOR_END: sqlite_test_setup
 
 fn new_task(title: &str) -> NewTask {
     NewTask {
@@ -43,11 +49,8 @@ fn new_task(title: &str) -> NewTask {
 }
 
 #[tokio::test]
-async fn pg_repository_round_trip() {
-    let Some((repo, pool)) = test_repo().await else {
-        eprintln!("TEST_DATABASE_URL is not set; skipping PostgreSQL integration test");
-        return;
-    };
+async fn sqlite_repository_round_trip() {
+    let (repo, pool) = test_repo().await;
 
     let tenant = Uuid::new_v4();
     let task = repo

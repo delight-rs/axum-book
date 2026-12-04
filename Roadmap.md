@@ -172,19 +172,21 @@ graph TD
     - 8.6 常见坑：`Mutex` vs `RwLock` 跨 await、`select!` 取消安全
 - **配套代码**：`examples/ch08-concurrency`（含压测脚本）
 
-#### Ch 9 数据库实战（sqlx + PostgreSQL）
+#### Ch 9 数据库实战（sqlx + SQLite）
 
 - **目标**：生产级数据访问全链路
 - **小节**：
-    - 9.1 选型论证：sqlx vs sea-orm vs diesel（迁移成本、编译期校验、运行时行为）
-    - 9.2 连接池配置与 `PgPool` 注入
+    - 9.1 选型论证：sqlx vs sea-orm vs diesel；SQLite vs PostgreSQL 场景
+    - 9.2 连接池配置与 `SqlitePool` 注入（WAL、`busy_timeout`、`foreign_keys`）
     - 9.3 Migrations：`sqlx migrate` + 版本化迁移文件规范
     - 9.4 离线宏 `query!`：编译期 SQL 校验、`#[derive(FromRow)]`
-    - 9.5 事务与一致性：`PgTransaction`、嵌套事务、`FOR UPDATE` 乐观/悲观锁
+    - 9.5 事务与一致性：`SqliteTransaction`、保存点、乐观锁、单写者并发
     - 9.6 分页与过滤：keyset 分页 vs offset 分页、动态查询构造（QueryBuilder）
-    - 9.7 慢查询排查：`EXPLAIN ANALYZE`、索引设计、N+1 识别
-    - 9.8 测试策略：testcontainers 起真实 PG，不 mock 数据库
-- **配套代码**：`realworld/infra` + `examples/ch09-db`
+    - 9.7 慢查询排查：`EXPLAIN QUERY PLAN`、索引设计、N+1 识别
+    - 9.8 测试策略：内存 SQLite + 真实 SQLite，不 mock 数据库
+- **配套代码**：`examples/ch09-db`
+
+> 本章示例使用嵌入式 SQLite；PostgreSQL 的差异（行级锁、`FOR UPDATE SKIP LOCKED`、`EXPLAIN ANALYZE`、testcontainers）在 9.1 与 9.5 的对比中说明，`realworld` 生产主线仍可使用 PostgreSQL。
 
 #### Ch 10 认证与会话基础
 

@@ -1,17 +1,17 @@
 //! Ch 9 数据库实战示例。
 //!
-//! 默认无 `DATABASE_URL` 时使用内存仓库，便于本地运行 API 与测试；
-//! 设置 `DATABASE_URL` 后 main 会连接 PostgreSQL、运行迁移并切换到
-//! `PgTaskRepository`。真实 SQL 与事务逻辑都在 `postgres.rs` 中。
+//! 默认使用 `sqlite://ch09.db`；也可以用 `DATABASE_URL` 指定其他 SQLite 文件。
+//! main 会连接 SQLite、运行迁移并使用 `SqliteTaskRepository`。
+//! 真实 SQL 与事务逻辑都在 `sqlite.rs` 中。
 
 pub mod error;
 pub mod memory;
 pub mod model;
 pub mod pagination;
-pub mod postgres;
 #[cfg(feature = "query-macro")]
 pub mod query_macro;
 pub mod repository;
+pub mod sqlite;
 
 use std::sync::Arc;
 
@@ -22,7 +22,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::{Deserialize, Serialize};
-use sqlx::PgPool;
+use sqlx::SqlitePool;
 use tower_http::trace::TraceLayer;
 use uuid::Uuid;
 
@@ -42,11 +42,11 @@ use crate::{
 #[derive(Clone)]
 pub struct AppState {
     repo: Arc<dyn TaskRepository>,
-    pool: Option<PgPool>,
+    pool: Option<SqlitePool>,
 }
 
 impl AppState {
-    pub fn new(repo: Arc<dyn TaskRepository>, pool: Option<PgPool>) -> Self {
+    pub fn new(repo: Arc<dyn TaskRepository>, pool: Option<SqlitePool>) -> Self {
         Self { repo, pool }
     }
 

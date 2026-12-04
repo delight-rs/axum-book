@@ -1,13 +1,13 @@
-//! Ch 9 示例入口：有 DATABASE_URL 时连接 PostgreSQL，否则回退到内存仓库。
+//! Ch 9 示例入口：连接 SQLite、运行迁移并启动 API。
 //!
-//! 生产部署应始终提供 DATABASE_URL；内存模式只是为了在没有数据库的
-//! 开发机/CI 中仍能启动 API、执行 curl 演示与单元测试。
+//! 默认数据库是当前目录下的 `ch09.db`；可以用 `DATABASE_URL` 覆盖，
+//! 例如 `sqlite://data/axum_book.db`。
 
 use std::{error::Error, net::SocketAddr, sync::Arc};
 
 use ch09_db::{
     AppState, app,
-    postgres::{DbSettings, PgTaskRepository, connect_pool, run_migrations},
+    sqlite::{DbSettings, SqliteTaskRepository, connect_pool, run_migrations},
 };
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
@@ -20,21 +20,14 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
 
     let database_url = std::env::var("DATABASE_URL")
         .ok()
-        .filter(|url| !url.trim().is_empty());
+        .filter(|url| !url.trim().is_empty())
+        .unwrap_or_else(|| "sqlite://ch09.db".to_owned());
     let settings = DbSettings::from_env();
 
-    let (state, pool) = if let Some(url) = database_url {
-        let pool = connect_pool(&url, &settings).await?;
-        run_migrations(&pool).await?;
-        let repo = Arc::new(PgTaskRepository::new(pool.clone()));
-        (AppState::new(repo, Some(pool.clone())), Some(pool))
-    } else {
-        tracing::warn!(
-            "DATABASE_URL is not set; using the in-memory repository. \
-             Set DATABASE_URL to run against PostgreSQL."
-        );
-        (AppState::memory(), None)
-    };
+    let pool = connect_pool(&database_url, &settings).await?;
+    run_migrations(&pool).await?;
+    let repo = Arc::new(SqliteTaskRepository::new(pool.clone()));
+    let state = AppState::new(repo, Some(pool.clone()));
 
     let backend = state.backend();
     let app = app(state);
@@ -43,16 +36,21 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         .parse()?;
     let listener = TcpListener::bind(bind_addr).await?;
 
-    tracing::info!(%bind_addr, backend, "listening");
+    tracing::info!(
+        %bind_addr,
+        backend,
+        database_url = %database_url,
+        max_connections = settings.max_connections,
+        busy_timeout_ms = settings.busy_timeout.as_millis(),
+        "listening"
+    );
 
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await?;
 
-    if let Some(pool) = pool {
-        pool.close().await;
-        tracing::info!("database pool closed");
-    }
+    pool.close().await;
+    tracing::info!("sqlite pool closed");
     tracing::info!("shutdown complete");
     Ok(())
 }

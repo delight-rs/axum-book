@@ -1,8 +1,8 @@
 //! 9.8 无数据库测试替身：内存仓库实现同一套 `TaskRepository` 语义。
 //!
 //! 它让 API、分页、乐观锁和领取逻辑可以在 `cargo test` 中快速验证；
-//! PostgreSQL 的真实行为由 `tests/pg_integration.rs` 在提供
-//! `TEST_DATABASE_URL` 时验证，不用 mock 数据库驱动。
+//! SQLite 的真实行为由 `tests/sqlite_integration.rs` 用内存数据库验证，
+//! 不用 mock 数据库驱动。
 
 use std::{collections::HashMap, sync::Mutex};
 
