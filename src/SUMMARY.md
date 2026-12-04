@@ -12,9 +12,9 @@
 
 - [Ch 6 中间件与 tower 服务模型](./part2/ch06-middleware.md)
 - [Ch 7 应用状态与配置管理](./part2/ch07-state-config.md)
+- [Ch 8 异步运行时与并发模型](./part2/ch08-concurrency.md)
 
 <!---
-- [Ch 8 异步运行时与并发模型](./part2/ch08-concurrency.md)
 - [Ch 9 数据库实战（sqlx + PostgreSQL）](./part2/ch09-database.md)
 - [Ch 10 认证与会话基础](./part2/ch10-auth.md)
 
