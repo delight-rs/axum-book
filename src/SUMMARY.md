@@ -14,9 +14,9 @@
 - [Ch 7 应用状态与配置管理](./part2/ch07-state-config.md)
 - [Ch 8 异步运行时与并发模型](./part2/ch08-concurrency.md)
 - [Ch 9 数据库实战（sqlx + SQLite）](./part2/ch09-database.md)
+- [Ch 10 认证与会话基础](./part2/ch10-auth.md)
 
 <!---
-- [Ch 10 认证与会话基础](./part2/ch10-auth.md)
 
 # 第三篇 · 实战篇：realworld 项目全量落地
 
