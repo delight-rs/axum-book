@@ -16,11 +16,12 @@
 - [Ch 9 数据库实战（sqlx + SQLite）](./part2/ch09-database.md)
 - [Ch 10 认证与会话基础](./part2/ch10-auth.md)
 
-<!---
-
 # 第三篇 · 实战篇：realworld 项目全量落地
 
 - [Ch 11 领域建模与项目骨架](./part3/ch11-architecture.md)
+
+<!---
+
 - [Ch 12 用户系统与认证授权（升级版）](./part3/ch12-user-system.md)
 - [Ch 13 业务 CRUD 与查询工程](./part3/ch13-crud.md)
 - [Ch 14 文件上传与静态资源](./part3/ch14-file-upload.md)

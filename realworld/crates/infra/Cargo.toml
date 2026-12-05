@@ -1,0 +1,15 @@
+[package]
+name = "infra"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+application = { path = "../application" }
+async-trait.workspace = true
+domain = { path = "../domain" }
+shared = { path = "../shared" }
+sqlx.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

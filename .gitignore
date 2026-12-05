@@ -9,3 +9,4 @@ axum-material
 # local SQLite databases
 examples/ch09-db/*.db*
 examples/ch10-auth/*.db*
+realworld/*.db*

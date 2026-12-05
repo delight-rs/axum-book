@@ -1,0 +1,28 @@
+[package]
+name = "api"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "realworld-api"
+path = "src/main.rs"
+
+[dependencies]
+application = { path = "../application" }
+axum.workspace = true
+domain = { path = "../domain" }
+infra = { path = "../infra" }
+serde.workspace = true
+serde_json.workspace = true
+shared = { path = "../shared" }
+thiserror.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+sqlx.workspace = true
+tower.workspace = true
