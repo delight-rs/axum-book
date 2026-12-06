@@ -15,7 +15,7 @@ pub use error::Error;
 pub use project::{NewProject, Project, ProjectSnapshot};
 pub use task::{NewTask, Task};
 pub use tenant::Tenant;
-pub use user::{NewUser, User};
+pub use user::{NewUser, User, UserSnapshot};
 pub use value::{
     CommentBody, DisplayName, Email, Priority, ProjectName, Role, TaskStatus, TaskTitle, TenantName,
 };

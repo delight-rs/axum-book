@@ -49,13 +49,24 @@ impl ApiError {
         )))
     }
 
+    pub fn forbidden(message: impl Into<String>) -> Self {
+        Self(ApplicationError::Forbidden(message.into()))
+    }
+
+    pub fn unauthorized(message: impl Into<String>) -> Self {
+        Self(ApplicationError::Unauthorized(message.into()))
+    }
+
     fn code(&self) -> u32 {
         match &self.0 {
             ApplicationError::Domain(DomainError::Validation { .. }) => 10000,
             ApplicationError::Domain(DomainError::Invariant(_)) => 20002,
             ApplicationError::NotFound(_) => 20001,
-            ApplicationError::Conflict(_) => 20003,
+            ApplicationError::Unauthorized(_) => 30001,
+            ApplicationError::EmailNotVerified(_) => 30002,
             ApplicationError::Forbidden(_) => 30003,
+            ApplicationError::TooManyRequests(_) => 30004,
+            ApplicationError::Conflict(_) => 20003,
             ApplicationError::Repository(RepositoryError::NotFound) => 20001,
             ApplicationError::Repository(RepositoryError::Conflict(_)) => 20003,
             ApplicationError::Repository(RepositoryError::Unavailable(_)) => 50002,
@@ -69,8 +80,11 @@ impl ApiError {
             ApplicationError::Domain(DomainError::Validation { .. }) => StatusCode::BAD_REQUEST,
             ApplicationError::Domain(DomainError::Invariant(_)) => StatusCode::UNPROCESSABLE_ENTITY,
             ApplicationError::NotFound(_) => StatusCode::NOT_FOUND,
-            ApplicationError::Conflict(_) => StatusCode::CONFLICT,
+            ApplicationError::Unauthorized(_) => StatusCode::UNAUTHORIZED,
+            ApplicationError::EmailNotVerified(_) => StatusCode::FORBIDDEN,
             ApplicationError::Forbidden(_) => StatusCode::FORBIDDEN,
+            ApplicationError::TooManyRequests(_) => StatusCode::TOO_MANY_REQUESTS,
+            ApplicationError::Conflict(_) => StatusCode::CONFLICT,
             ApplicationError::Repository(RepositoryError::NotFound) => StatusCode::NOT_FOUND,
             ApplicationError::Repository(RepositoryError::Conflict(_)) => StatusCode::CONFLICT,
             ApplicationError::Repository(RepositoryError::Unavailable(_)) => {
@@ -89,7 +103,10 @@ impl ApiError {
             | ApplicationError::Domain(DomainError::Invariant(_)) => self.0.to_string(),
             ApplicationError::NotFound(message)
             | ApplicationError::Conflict(message)
-            | ApplicationError::Forbidden(message) => message.clone(),
+            | ApplicationError::Forbidden(message)
+            | ApplicationError::Unauthorized(message)
+            | ApplicationError::EmailNotVerified(message)
+            | ApplicationError::TooManyRequests(message) => message.clone(),
             ApplicationError::Repository(RepositoryError::NotFound) => {
                 "resource not found".to_owned()
             }

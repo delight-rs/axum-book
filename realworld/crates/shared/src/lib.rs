@@ -4,4 +4,4 @@
 
 pub mod time;
 
-pub use time::{TimeError, Timestamp, from_rfc3339, now, to_rfc3339};
+pub use time::{TimeError, Timestamp, add_seconds, from_rfc3339, now, to_rfc3339};

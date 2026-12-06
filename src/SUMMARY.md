@@ -19,10 +19,10 @@
 # 第三篇 · 实战篇：realworld 项目全量落地
 
 - [Ch 11 领域建模与项目骨架](./part3/ch11-architecture.md)
+- [Ch 12 用户系统与认证授权（升级版）](./part3/ch12-user-system.md)
 
 <!---
 
-- [Ch 12 用户系统与认证授权（升级版）](./part3/ch12-user-system.md)
 - [Ch 13 业务 CRUD 与查询工程](./part3/ch13-crud.md)
 - [Ch 14 文件上传与静态资源](./part3/ch14-file-upload.md)
 - [Ch 15 实时通信：WebSocket 与 SSE](./part3/ch15-realtime.md)

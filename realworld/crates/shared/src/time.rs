@@ -13,6 +13,11 @@ pub fn now() -> Timestamp {
     Utc::now()
 }
 
+/// 在时间戳上增加秒数，用于 token 过期时间。
+pub fn add_seconds(value: Timestamp, seconds: i64) -> Timestamp {
+    value + chrono::Duration::seconds(seconds)
+}
+
 /// 格式化为固定 6 位小数的 RFC3339 UTC 文本。
 pub fn to_rfc3339(value: Timestamp) -> String {
     value.to_rfc3339_opts(SecondsFormat::Micros, true)

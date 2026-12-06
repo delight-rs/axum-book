@@ -16,6 +16,20 @@ pub struct NewUser {
     pub role: Role,
 }
 
+/// 从数据库恢复用户时使用的快照；角色以原始文本传入，由 `restore` 重新解析。
+pub struct UserSnapshot {
+    pub id: Uuid,
+    pub tenant_id: Uuid,
+    pub email: String,
+    pub password_hash: String,
+    pub display_name: String,
+    pub role: String,
+    pub disabled: bool,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
+}
+
 /// 数据库中的完整用户记录。刻意不派生 `Debug`，避免哈希进入日志。
 #[derive(Clone)]
 pub struct User {
@@ -47,6 +61,27 @@ impl User {
             created_at: now,
             updated_at: now,
             deleted_at: None,
+        })
+    }
+
+    pub fn restore(snapshot: UserSnapshot) -> Result<Self, Error> {
+        let email = Email::parse(snapshot.email)?;
+        let display_name = DisplayName::parse(snapshot.display_name)?;
+        let role = Role::parse(&snapshot.role)?;
+        if snapshot.password_hash.trim().is_empty() {
+            return Err(Error::validation("user.password_hash", "must not be empty"));
+        }
+        Ok(Self {
+            id: snapshot.id,
+            tenant_id: snapshot.tenant_id,
+            email,
+            password_hash: snapshot.password_hash,
+            display_name,
+            role,
+            disabled: snapshot.disabled,
+            created_at: snapshot.created_at,
+            updated_at: snapshot.updated_at,
+            deleted_at: snapshot.deleted_at,
         })
     }
 

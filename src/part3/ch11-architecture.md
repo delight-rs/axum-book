@@ -201,6 +201,8 @@ trait 使用 `async_trait`，是为了让 `Arc<dyn ProjectRepository>` 能用于
 
 `AppState` 只持有 `Arc<ProjectService>`。`Arc` 让每个请求克隆状态时只增加引用计数；`ProjectService` 内部再持有 `Arc<dyn ProjectRepository>`，因此 handler 不关心仓库的具体类型。
 
+> 说明：本章正文按 Ch 11 的最小形态描述；Ch 12 会在 `AppState` 中增加 `auth`，并把项目路由改为权限中间件。`realworld/` 中的最新代码以 Ch 12 为准。
+
 路由表：
 
 | 方法   | 路径                    | 说明               |
@@ -402,6 +404,8 @@ END;
 ### 11.7.1 启动
 
 在 `realworld/` 目录下：
+
+> 提示：本章的项目接口使用 Ch 11 的临时租户/用户请求头；从 Ch 12 起这些头被 `AuthUser` 替换。如果你直接运行最新代码，请先按 Ch 12 的注册、激活、登录流程获取 access token，再用 `Authorization: Bearer <token>` 访问项目接口。
 
 ```sh
 $ SEED_DEMO=1 cargo run -p api --bin realworld-api

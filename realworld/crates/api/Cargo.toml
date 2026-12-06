@@ -23,6 +23,7 @@ tracing-subscriber.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+async-trait.workspace = true
 http-body-util.workspace = true
 sqlx.workspace = true
 tower.workspace = true

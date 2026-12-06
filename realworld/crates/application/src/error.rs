@@ -13,6 +13,15 @@ pub enum Error {
     #[error("not found: {0}")]
     NotFound(String),
 
+    #[error("unauthorized: {0}")]
+    Unauthorized(String),
+
+    #[error("email not verified: {0}")]
+    EmailNotVerified(String),
+
+    #[error("too many requests: {0}")]
+    TooManyRequests(String),
+
     #[error("conflict: {0}")]
     Conflict(String),
 

@@ -76,8 +76,8 @@ pub fn demo_user_id() -> Uuid {
     Uuid::from_u128(0x2222_2222_2222_2222_2222_2222_2222_2222)
 }
 
-/// 插入演示租户与用户（幂等）。仅用于 Ch 11 的骨架联调。
-pub async fn seed_demo(pool: &SqlitePool) -> Result<(), sqlx::Error> {
+/// 插入演示租户与管理员用户（幂等）。仅用于本地联调。
+pub async fn seed_demo(pool: &SqlitePool, password_hash: &str) -> Result<(), sqlx::Error> {
     let now = to_rfc3339(shared::now());
     let mut tx = pool.begin().await?;
     sqlx::query(
@@ -97,15 +97,16 @@ pub async fn seed_demo(pool: &SqlitePool) -> Result<(), sqlx::Error> {
         r#"
         INSERT OR IGNORE INTO users
             (id, tenant_id, email, password_hash, display_name, role,
-             disabled, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, 'admin', 0, ?, ?)
+             disabled, created_at, updated_at, email_verified_at)
+        VALUES (?, ?, ?, ?, ?, 'admin', 0, ?, ?, ?)
         "#,
     )
     .bind(demo_user_id())
     .bind(demo_tenant_id())
     .bind("demo@example.com")
-    .bind("!demo-user-cannot-login!")
-    .bind("Demo User")
+    .bind(password_hash)
+    .bind("Demo Admin")
+    .bind(&now)
     .bind(&now)
     .bind(&now)
     .execute(&mut *tx)
@@ -296,7 +297,9 @@ mod tests {
             .await
             .expect("pool");
         run_migrations(&pool).await.expect("migrations");
-        seed_demo(&pool).await.expect("seed");
+        seed_demo(&pool, "!demo-user-cannot-login!")
+            .await
+            .expect("seed");
         pool
     }
 
